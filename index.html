@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>상상플러스 진로 적성검사</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Noto Sans KR) -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    /* 스크롤바 미세 디자인 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex justify-center items-center p-4">
+
+  <!-- 메인 앱 컨테이너 -->
+  <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col min-h-[640px] relative">
+    
+    <!-- 1. 헤더 영역 (깔끔하게 교과용으로 리뉴얼) -->
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 p-6 text-white text-center shadow-md relative">
+      <div class="flex justify-center items-center space-x-2">
+        <span class="text-3xl">🧭</span>
+        <h1 class="text-2xl font-black tracking-tight">상상플러스 진로 적성검사</h1>
+      </div>
+      <p class="text-indigo-100 text-xs mt-1 font-medium">나만의 가치와 미래를 디자인하는 최고의 솔루션</p>
+    </header>
+
+    <!-- 2. 화면 영역들 (Welcome, Testing, Results, Chat) -->
+    <main class="flex-grow p-6 flex flex-col justify-between" id="app-main">
+      
+      <!-- [웰컴 온보딩 화면] -->
+      <section id="screen-welcome" class="space-y-6 py-6 flex flex-col justify-between h-full">
+        <div class="text-center space-y-3">
+          <span class="text-6xl animate-bounce inline-block">🚀</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 leading-snug">
+            안녕! 너의 <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">진짜 적성</span>을 함께 찾아볼까?
+          </h2>
+          <p class="text-slate-600 text-sm">
+            12가지 재미있고 간단한 질문을 해결하면 나의 유형과 어울리는 맞춤 미래 직업, 그리고 학교 동아리까지 한 번에 알려줄게!
+          </p>
+        </div>
+
+        <!-- 입력 카드 -->
+        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/80 space-y-4 shadow-sm">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">나의 멋진 이름</label>
+            <input 
+              type="text" 
+              id="input-user-name"
+              placeholder="예) 김민지" 
+              class="w-full p-4 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none transition-all font-semibold text-slate-800 text-base"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">평소 관심 있는 관심사나 꿈 (없으면 패스!)</label>
+            <input 
+              type="text" 
+              id="input-user-dream"
+              placeholder="예) 웹툰 작가, 로봇 만들기, 게임 개발 등" 
+              class="w-full p-4 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none transition-all font-semibold text-slate-800 text-base"
+            />
+          </div>
+        </div>
+
+        <button 
+          onclick="startTest()"
+          class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-lg rounded-2xl shadow-lg transition-transform active:scale-[0.99]"
+        >
+          나의 맞춤 적성 탐색하러 가기 ⚡
+        </button>
+      </section>
+
+      <!-- [테스트 진행 화면] -->
+      <section id="screen-testing" class="space-y-6 py-4 flex flex-col justify-between h-full hidden">
+        <!-- 진행률 프로그레스 바 -->
+        <div>
+          <div class="flex justify-between items-center text-xs text-slate-400 font-bold mb-2">
+            <span>질문 진행률</span>
+            <span id="progress-text">1 / 12 (8%)</span>
+          </div>
+          <div class="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 8.3%"></div>
+          </div>
+        </div>
+
+        <!-- 질문 카드 -->
+        <div class="bg-slate-50 rounded-3xl p-8 border border-slate-200 min-h-[160px] flex items-center justify-center shadow-inner relative overflow-hidden">
+          <div class="absolute top-4 left-4 bg-indigo-100 text-indigo-700 font-black text-sm px-3 py-1 rounded-full" id="question-number-badge">
+            Q 1
+          </div>
+          <p id="question-text" class="text-lg font-bold text-slate-800 text-center leading-relaxed mt-4">
+            "질문 내용이 출력되는 공간입니다."
+          </p>
+        </div>
+
+        <!-- 5점 척도 선택 버튼 세트 -->
+        <div class="space-y-2.5" id="scale-options-wrapper">
+          <!-- JS에서 동적으로 채워집니다. -->
+        </div>
+
+        <!-- 하단 이동 버튼 -->
+        <div class="flex justify-between items-center pt-2">
+          <button
+            onclick="handlePrev()"
+            id="btn-prev-question"
+            class="flex items-center space-x-1 font-bold text-sm transition-colors text-slate-500 hover:text-slate-800"
+          >
+            <span>⬅️ 이전 질문</span>
+          </button>
+          
+          <button
+            onclick="handleNext()"
+            id="btn-next-question"
+            class="py-3 px-8 rounded-xl font-extrabold text-sm shadow transition-all bg-indigo-600 hover:bg-indigo-700 text-white active:scale-[0.98]"
+            disabled
+          >
+            다음 질문 ➡️
+          </button>
+        </div>
+      </section>
+
+      <!-- [다채로운 결과 보고서 화면] -->
+      <section id="screen-results" class="space-y-6 py-2 overflow-y-auto max-h-[75vh] hidden">
+        <div class="text-center space-y-2">
+          <span class="text-5xl">👑</span>
+          <h2 id="result-user-title" class="text-2xl font-black text-slate-900 leading-snug">
+            홍길동 님의 적성 프로필 발견!
+          </h2>
+          <p class="text-sm text-slate-500">모든 답변을 바탕으로 분석된 최고의 개인별 맞춤 리포트입니다.</p>
+        </div>
+
+        <!-- 방사형 그리드 시각 차트 (SVG 컨테이너) -->
+        <div id="radar-chart-container">
+          <!-- JS에서 동적 연산 후 SVG를 자동 삽입합니다. -->
+        </div>
+
+        <!-- 대표 우수유형 상세 카드 -->
+        <div class="rounded-3xl border-2 border-indigo-200 overflow-hidden shadow-md">
+          <div id="result-type-header" class="bg-gradient-to-r from-indigo-500 to-indigo-600 p-5 text-white flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest bg-white/25 px-2.5 py-0.5 rounded-full">대표 우수유형</span>
+              <h3 id="result-type-title" class="text-xl font-black mt-1">손재주 대장 (실무형)</h3>
+            </div>
+            <span id="result-type-emoji" class="text-4xl">🛠️</span>
+          </div>
+          <div class="p-6 bg-white space-y-4">
+            <p id="result-type-desc" class="text-slate-600 leading-relaxed text-sm font-medium">
+              유형 상세 설명이 들어가는 영역입니다.
+            </p>
+
+            <hr class="border-slate-100" />
+
+            <!-- 미래 유망 직업 -->
+            <div>
+              <h4 class="text-xs font-extrabold text-indigo-600 mb-2 tracking-wide uppercase">💡 내가 개척할 미래 유망 직업</h4>
+              <div id="result-type-jobs" class="flex flex-wrap gap-2">
+                <!-- 동적 태그 주입 -->
+              </div>
+            </div>
+
+            <!-- 학교 활동 가이드 -->
+            <div>
+              <h4 class="text-xs font-extrabold text-purple-600 mb-2 tracking-wide uppercase">🏫 학교생활 추천 동아리 & 실습</h4>
+              <div id="result-type-activities" class="flex flex-wrap gap-2">
+                <!-- 동적 태그 주입 -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 종합 유형 전체 스킬 바 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-3xl p-6 space-y-3">
+          <h4 class="text-sm font-black text-slate-700 mb-2">📊 나의 유형별 성취도 분석 (만점 10점)</h4>
+          <div id="all-skills-bars" class="space-y-3">
+            <!-- 동적 스킬 바 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 하단 진행 유도 카드 -->
+        <div class="bg-gradient-to-br from-indigo-900 to-slate-900 p-6 rounded-3xl text-white text-center space-y-4 shadow-xl">
+          <div>
+            <h3 class="text-lg font-black">🤖 1:1 맞춤형 진로 AI 코칭을 시작해 보세요!</h3>
+            <p class="text-indigo-200 text-xs mt-1">이 검사 결과를 토대로 AI 전담 진로선생님이 너에게 꼭맞는 성공 로드맵을 알려줄거야.</p>
+          </div>
+          <button
+            onclick="startAiChat()"
+            class="w-full py-3.5 bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-500 hover:to-emerald-500 text-slate-950 font-black text-base rounded-2xl shadow-lg transition-transform hover:-translate-y-0.5"
+          >
+            AI 상담 선생님 만나러 가기 💬
+          </button>
+        </div>
+
+        <!-- 다시 검사하기 -->
+        <button
+          onclick="restartApp()"
+          class="w-full py-3 text-slate-400 hover:text-slate-600 text-sm font-bold border-2 border-dashed border-slate-200 rounded-2xl"
+        >
+          처음부터 다시 검사하기 🔄
+        </button>
+      </section>
+
+      <!-- [무료 교과용 1:1 진로 상담실 화면] -->
+      <section id="screen-chat" class="flex flex-col h-[520px] justify-between space-y-4 hidden">
+        <!-- 상단 정보 바 -->
+        <div class="bg-slate-100 p-3.5 rounded-2xl border border-slate-200 flex justify-between items-center">
+          <div class="flex items-center space-x-2">
+            <span class="text-2xl">👩‍🏫</span>
+            <div>
+              <h4 class="text-xs font-black text-slate-700">진로 전담 카운슬러 AI (시뮬레이터)</h4>
+              <p id="chat-user-aptitude-badge" class="text-[10px] text-indigo-600 font-bold">김민지 님 성향: 손재주 대장</p>
+            </div>
+          </div>
+          <button 
+            onclick="backToResults()" 
+            class="text-xs bg-white border border-slate-300 font-bold px-3 py-1.5 rounded-xl hover:bg-slate-50"
+          >
+            📊 검사표 다시보기
+          </button>
+        </div>
+
+        <!-- 대화 피드 피드백 -->
+        <div id="chat-messages-box" class="flex-grow overflow-y-auto bg-slate-50 border border-slate-100 rounded-2xl p-4 space-y-4 text-sm scroll-smooth font-medium">
+          <!-- 동적 대화 히스토리 렌더링 -->
+        </div>
+
+        <!-- 퀵 질문 추천 단추 목록 -->
+        <div class="flex flex-wrap gap-1.5 max-h-[85px] overflow-y-auto">
+          <button 
+            onclick="sendQuickQuestion('💡 내 유형에 가장 어울리는 10년 후 신설 미래 유망 직업군은 어떤 것들이 있나요?')"
+            class="bg-indigo-50 border border-indigo-100 hover:bg-indigo-100/60 text-indigo-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg text-left w-full sm:w-auto"
+          >
+            🔍 미래 유망 직업군 추천
+          </button>
+          <button 
+            onclick="sendQuickQuestion('🏫 중학교에서 내 강점을 살리기 위해 들어가면 좋은 구체적인 자치 동아리 활동을 정해줘!')"
+            class="bg-purple-50 border border-purple-100 hover:bg-purple-100/60 text-purple-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg text-left w-full sm:w-auto"
+          >
+            🎒 교내 동아리 추천
+          </button>
+          <button 
+            onclick="sendQuickQuestion('⚡ 내 적성 유형에 어울리는 고등학교 진학 전략과 로드맵을 알려주세요!')"
+            class="bg-emerald-50 border border-emerald-100 hover:bg-emerald-100/60 text-emerald-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg text-left w-full sm:w-auto"
+          >
+            🚀 진학 설계 로드맵 가이드
+          </button>
+        </div>
+
+        <!-- 메인 전송 텍스트 박스 -->
+        <div class="flex space-x-2">
+          <input 
+            type="text" 
+            id="chat-input-text"
+            placeholder="예) 선생님, 로봇 과학자가 되려면 무슨 준비를 해야 할까요?"
+            class="flex-grow p-3.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none transition-all font-medium text-slate-800 text-sm"
+          />
+          <button 
+            onclick="sendChatMessage()"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-6 rounded-xl text-sm shadow-md transition-all flex items-center justify-center"
+          >
+            보내기
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 4. 커스텀 얼럿(알림 창) 모달 (alert 우회) -->
+    <div id="custom-alert-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-center items-center p-4 hidden">
+      <div class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl text-center space-y-4 border border-slate-100">
+        <div class="text-red-500 text-4xl">⚠️</div>
+        <p id="custom-alert-message" class="text-slate-800 font-bold leading-relaxed">경고 메시지가 여기에 출력됩니다.</p>
+        <button 
+          onclick="closeAlert()"
+          class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-all"
+        >
+          확인
+        </button>
+      </div>
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="bg-slate-100 py-3.5 text-center text-[10px] text-slate-400 font-bold border-t border-slate-200/60">
+      © 2026 AI Career Lab. 중학교 1학년 맞춤형 진로 적성 탐색 도구.
+    </footer>
+  </div>
+
+  <script>
+    // ==========================================
+    // 전역 변수 및 상수
+    // ==========================================
+    const APTITUDE_TYPES = {
+      R: {
+        title: "손재주 대장 (실무형)",
+        emoji: "🛠️",
+        color: "from-blue-500 to-indigo-600",
+        bgLight: "bg-blue-50",
+        textCol: "text-blue-600",
+        borderCol: "border-blue-200",
+        desc: "기계나 사물, 도구를 만지고 조립하는 실제적인 활동을 좋아해요. 몸을 움직이고 직접 눈으로 결과를 확인하는 일에서 최고의 보람을 느낍니다.",
+        jobs: ["로봇 공학자", "드론 조종사", "스마트팜 기획가", "우주선 정비사"],
+        activities: ["로봇 동아리", "메이커 스페이스 체험", "3D 프린팅 실습", "DIY 목공예"]
+      },
+      I: {
+        title: "호기심 박사 (탐구형)",
+        emoji: "🔬",
+        color: "from-teal-500 to-emerald-600",
+        bgLight: "bg-teal-50",
+        textCol: "text-teal-600",
+        borderCol: "border-teal-200",
+        desc: "학구적이고 호기심이 많아 세상의 다양한 현상과 원리를 깊게 분석하고 밝혀내는 것을 좋아해요. 어려운 수학이나 과학 문제를 해결할 때 쾌감을 느낍니다.",
+        jobs: ["AI 연구원", "화이트 해커 (정보보안)", "생명공학 연구원", "빅데이터 분석가"],
+        activities: ["과학 실험반", "수학 영재반", "코딩 동아리", "천체 관측 동아리"]
+      },
+      A: {
+        title: "아이디어 뱅크 (예술형)",
+        emoji: "🎨",
+        color: "from-purple-500 to-pink-600",
+        bgLight: "bg-purple-50",
+        textCol: "text-purple-600",
+        borderCol: "border-purple-200",
+        desc: "예술적 감각이 뛰어나며 독창적이고 개성이 뚜렷해요. 틀에 박힌 규칙보다 자유로운 분위기 속에서 나만의 창의적인 생각을 마음껏 표현할 때 빛이 납니다.",
+        jobs: ["메타버스 크리에이터", "웹툰 작가 및 스토리보드 작가", "미디어 아티스트", "UX/UI 디자이너"],
+        activities: ["일러스트레이션/미술반", "영상 제작 및 편집 동아리", "연극/뮤지컬반", "힙합/댄스 동아리"]
+      },
+      S: {
+        title: "따뜻한 수호천사 (사회형)",
+        emoji: "💖",
+        color: "from-red-400 to-rose-600",
+        bgLight: "bg-rose-50",
+        textCol: "text-rose-600",
+        borderCol: "border-rose-200",
+        desc: "친절하고 마음이 따뜻하여 다른 사람들과 깊이 소통하고 도와주는 것을 좋아해요. 누군가를 가르치거나, 갈등을 중재하고 해결해 주는 일에 뛰어납니다.",
+        jobs: ["청소년 심리상담사", "글로벌 교육 콘텐츠 기획자", "헬스케어 코디네이터", "사회적 기업 창업가"],
+        activities: ["또래 상담 동아리", "지역사회 봉사반", "토론 및 다문화 이해반", "기부 프로젝트 동아리"]
+      },
+      E: {
+        title: "열정 리더 (진취형)",
+        emoji: "⚡",
+        color: "from-amber-500 to-orange-600",
+        bgLight: "bg-amber-50",
+        textCol: "text-amber-600",
+        borderCol: "border-amber-200",
+        desc: "열정적이고 설득력이 뛰어나 조별 활동에서 자연스럽게 리더십을 발휘해요. 목표를 세우고 사람들을 이끌며, 새로운 가치를 창출하는 비즈니스에 흥미가 많습니다.",
+        jobs: ["청년 스타트업 창업가", "우주 관광 상품 기획자", "글로벌 마케팅 디렉터", "크리에이터 매니저"],
+        activities: ["전교/학급 학생회 자치활동", "모의 창업 동아리", "스피치 및 프레젠테이션반", "모의 국회 토론반"]
+      },
+      C: {
+        title: "꼼꼼 대왕 (관습형)",
+        emoji: "📋",
+        color: "from-sky-500 to-blue-600",
+        bgLight: "bg-sky-50",
+        textCol: "text-sky-600",
+        borderCol: "border-sky-200",
+        desc: "꼼꼼하고 책임감이 넘치며 계획을 세워 정돈하는 것을 가장 좋아해요. 규칙과 질서를 중요하게 여기며 자료를 정확하게 정리하고 수집하는 능력이 일품입니다.",
+        jobs: ["금융 투자 분석가", "스마트시티 기획가", "데이터 품질 관리 전문가", "산업 특허 전문가"],
+        activities: ["학교 도서자치위원회", "생활 통계 연구반", "기획 및 아카이빙 동아리", "체스 및 보드게임반"]
+      }
+    };
+
+    const QUESTIONS = [
+      { id: 1, type: "R", text: "나는 고장 난 물건이나 기계를 뜯어서 직접 고쳐보는 과정이 흥미롭다." },
+      { id: 2, type: "R", text: "나는 조립식 블록(레고 등)이나 정교한 미니어처를 만들 때 시간 가는 줄 모른다." },
+      { id: 3, type: "I", text: "나는 미스터리한 우주의 비밀이나 과학 다큐멘터리를 보면 깊은 생각에 빠지곤 한다." },
+      { id: 4, type: "I", text: "궁금한 질문이 생기면 인터넷 검색이나 책을 통해 정확한 답변을 찾아내야 직성이 풀린다." },
+      { id: 5, type: "A", text: "내 머릿속에 떠오른 독특한 상상을 소설, 음악, 그림 등으로 창작할 때 최고의 재미를 느낀다." },
+      { id: 6, type: "A", text: "나는 평범하고 똑같은 옷이나 신발보다 나만의 개성을 살릴 수 있는 패션이 좋다." },
+      { id: 7, type: "S", text: "친구가 슬픈 일이나 고민을 털어놓을 때, 진심으로 공감하고 마음 깊이 위로해 줄 수 있다." },
+      { id: 8, type: "S", text: "모둠 활동 중 친구들 사이에 의견 충돌이 일어났을 때, 중간에서 서로 사이좋게 합의를 끌어내는 역할을 주로 한다." },
+      { id: 9, type: "E", text: "조별 수업이나 동아리 활동을 이끌 조장(리더)을 뽑을 때, 내가 주도적으로 팀을 이끄는 것에 보람을 느낀다." },
+      { id: 10, type: "E", text: "내가 좋아하는 주제나 생각을 설득력 있게 말해서 다른 사람의 마음을 뒤흔드는 것이 신난다." },
+      { id: 11, type: "C", text: "내 방 물건, 책상 위 정리정돈, 스마트폰 앱 정리를 일정한 규칙에 맞춰 깔끔하게 해야 기분이 좋다." },
+      { id: 12, type: "C", text: "매일 시간 계획표를 꼼꼼히 짜거나 다이어리, 용돈 기입장을 빼놓지 않고 작성하는 편이다." }
+    ];
+
+    const SCALE = [
+      { value: 1, label: "전혀 아니다" },
+      { value: 2, label: "아니다" },
+      { value: 3, label: "보통이다" },
+      { value: 4, label: "그렇다" },
+      { value: 5, label: "매우 그렇다" }
+    ];
+
+    // 앱 상태 관리 객체 (React State 대체)
+    let state = {
+      userName: '',
+      userDream: '',
+      currentQIndex: 0,
+      answers: {}, // { questionId: score }
+      scores: { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 },
+      topType: 'A',
+      tempSelected: null,
+      chatHistory: [],
+      isAiLoading: false
+    };
+
+    // ==========================================
+    // 커스텀 알림(Message Box) 및 UI 작동원리
+    // ==========================================
+    function showAlert(message) {
+      document.getElementById('custom-alert-message').innerText = message;
+      document.getElementById('custom-alert-modal').classList.remove('hidden');
+    }
+
+    function closeAlert() {
+      document.getElementById('custom-alert-modal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 화면 전환 제어 함수
+    // ==========================================
+    function switchScreen(screenId) {
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-testing').classList.add('hidden');
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-chat').classList.add('hidden');
+
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 검사 단계 로직 (Testing Screen)
+    // ==========================================
+    function startTest() {
+      const nameInput = document.getElementById('input-user-name').value.trim();
+      const dreamInput = document.getElementById('input-user-dream').value.trim();
+
+      if (!nameInput) {
+        showAlert("너의 이름을 멋지게 적어줘!");
+        return;
+      }
+
+      state.userName = nameInput;
+      state.userDream = dreamInput;
+      state.answers = {};
+      state.currentQIndex = 0;
+      state.tempSelected = null;
+
+      renderQuestion();
+      switchScreen('screen-testing');
+    }
+
+    function renderQuestion() {
+      const currentQ = QUESTIONS[state.currentQIndex];
+      
+      // 질문 텍스트 및 헤더 세팅
+      document.getElementById('question-number-badge').innerText = `Q ${state.currentQIndex + 1}`;
+      document.getElementById('question-text').innerText = `"${currentQ.text}"`;
+
+      // 진행률 프로그레스 바 제어
+      const percent = Math.round(((state.currentQIndex + 1) / QUESTIONS.length) * 100);
+      document.getElementById('progress-text').innerText = `${state.currentQIndex + 1} / ${QUESTIONS.length} (${percent}%)`;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+
+      // 5점 척도 단추 렌더링
+      const wrapper = document.getElementById('scale-options-wrapper');
+      wrapper.innerHTML = '';
+
+      SCALE.forEach((opt) => {
+        const isSelected = state.tempSelected === opt.value;
+        const btn = document.createElement('button');
+        btn.className = `w-full py-3 px-6 rounded-2xl border-2 font-bold text-base transition-all flex justify-between items-center ${
+          isSelected 
+            ? "border-indigo-600 bg-indigo-50 text-indigo-900 shadow-md ring-2 ring-indigo-600/20" 
+            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+        }`;
+        
+        btn.onclick = function() {
+          selectScaleOption(opt.value);
+        };
+
+        const labelSpan = document.createElement('span');
+        labelSpan.innerText = opt.label;
+
+        const scoreSpan = document.createElement('span');
+        scoreSpan.className = `text-xs px-2.5 py-1 rounded-lg transition-colors font-extrabold ${
+          isSelected ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500"
+        }`;
+        scoreSpan.innerText = `${opt.value}점`;
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(scoreSpan);
+        wrapper.appendChild(btn);
+      });
+
+      // 하단 네비게이션 제어
+      const prevBtn = document.getElementById('btn-prev-question');
+      if (state.currentQIndex === 0) {
+        prevBtn.classList.add('text-slate-300', 'cursor-not-allowed');
+        prevBtn.disabled = true;
+      } else {
+        prevBtn.classList.remove('text-slate-300', 'cursor-not-allowed');
+        prevBtn.disabled = false;
+      }
+
+      updateNextButtonState();
+    }
+
+    function selectScaleOption(score) {
+      state.tempSelected = score;
+      renderQuestion(); // 화면 다시 그리기
+    }
+
+    function updateNextButtonState() {
+      const nextBtn = document.getElementById('btn-next-question');
+      if (state.tempSelected === null) {
+        nextBtn.disabled = true;
+        nextBtn.className = "py-3 px-8 rounded-xl font-extrabold text-sm bg-slate-100 text-slate-400 cursor-not-allowed shadow transition-all";
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.className = "py-3 px-8 rounded-xl font-extrabold text-sm shadow transition-all bg-indigo-600 hover:bg-indigo-700 text-white active:scale-[0.98]";
+      }
+
+      if (state.currentQIndex === QUESTIONS.length - 1) {
+        nextBtn.innerText = "결과 보기 📊";
+      } else {
+        nextBtn.innerText = "다음 질문 ➡️";
+      }
+    }
+
+    function handleNext() {
+      if (state.tempSelected === null) return;
+
+      const currentQ = QUESTIONS[state.currentQIndex];
+      state.answers[currentQ.id] = state.tempSelected;
+
+      if (state.currentQIndex < QUESTIONS.length - 1) {
+        state.currentQIndex++;
+        // 다음 문항으로 넘어갈 때: 기존 답변이 있으면 불러오고, 없으면 null 초기화
+        const nextQ = QUESTIONS[state.currentQIndex];
+        state.tempSelected = state.answers[nextQ.id] || null;
+        renderQuestion();
+      } else {
+        calculateAndShowResults();
+      }
+    }
+
+    function handlePrev() {
+      if (state.currentQIndex > 0) {
+        state.currentQIndex--;
+        // 이전 문항으로 넘어갈 때: 무조건 기존 답변 불러오기
+        const prevQ = QUESTIONS[state.currentQIndex];
+        state.tempSelected = state.answers[prevQ.id] || null;
+        renderQuestion();
+      }
+    }
+
+    // ==========================================
+    // 결과 도출 및 SVG 그래프 렌더링 (Results Screen)
+    // ==========================================
+    function calculateAndShowResults() {
+      const finalScores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+      
+      QUESTIONS.forEach((q) => {
+        const score = state.answers[q.id] || 3;
+        finalScores[q.type] += score;
+      });
+
+      state.scores = finalScores;
+
+      // 대표 유형 도출
+      let bestType = 'A';
+      let maxVal = -1;
+      Object.keys(finalScores).forEach((type) => {
+        if (finalScores[type] > maxVal) {
+          maxVal = finalScores[type];
+          bestType = type;
+        }
+      });
+      state.topType = bestType;
+
+      // UI 텍스트 업데이트
+      document.getElementById('result-user-title').innerText = `${state.userName} 님의 적성 프로필 발견!`;
+      
+      const typeData = APTITUDE_TYPES[bestType];
+      
+      // 우수 유형 박스 컬러 변경
+      const headerBox = document.getElementById('result-type-header');
+      headerBox.className = `bg-gradient-to-r ${typeData.color} p-5 text-white flex justify-between items-center`;
+      
+      document.getElementById('result-type-title').innerText = typeData.title;
+      document.getElementById('result-type-emoji').innerText = typeData.emoji;
+      document.getElementById('result-type-desc').innerText = typeData.desc;
+
+      // 미래 직업 뱃지 채우기
+      const jobsWrapper = document.getElementById('result-type-jobs');
+      jobsWrapper.innerHTML = '';
+      typeData.jobs.forEach(job => {
+        const badge = document.createElement('span');
+        badge.className = "bg-indigo-50 text-indigo-700 text-xs font-black px-3 py-1.5 rounded-full border border-indigo-100/60 shadow-sm";
+        badge.innerText = job;
+        jobsWrapper.appendChild(badge);
+      });
+
+      // 추천 활동 채우기
+      const actsWrapper = document.getElementById('result-type-activities');
+      actsWrapper.innerHTML = '';
+      typeData.activities.forEach(act => {
+        const badge = document.createElement('span');
+        badge.className = "bg-purple-50 text-purple-700 text-xs font-black px-3 py-1.5 rounded-full border border-purple-100/60 shadow-sm";
+        badge.innerText = act;
+        actsWrapper.appendChild(badge);
+      });
+
+      // 전체 스킬 도표 렌더링
+      const skillBarsContainer = document.getElementById('all-skills-bars');
+      skillBarsContainer.innerHTML = '';
+      Object.keys(APTITUDE_TYPES).forEach(key => {
+        const item = APTITUDE_TYPES[key];
+        const val = state.scores[key];
+        const widthPercent = (val / 10) * 100;
+
+        const skillRow = document.createElement('div');
+        skillRow.className = "space-y-1";
+        skillRow.innerHTML = `
+          <div class="flex justify-between text-xs font-bold text-slate-600">
+            <span>${item.title}</span>
+            <span>${val}점 / 10점</span>
+          </div>
+          <div class="h-2.5 w-full bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r ${item.color}" style="width: ${widthPercent}%"></div>
+          </div>
+        `;
+        skillBarsContainer.appendChild(skillRow);
+      });
+
+      // 방사형 SVG 그래프 생성
+      drawRadarChart();
+      
+      switchScreen('screen-results');
+    }
+
+    function drawRadarChart() {
+      const width = 320;
+      const height = 320;
+      const cx = width / 2;
+      const cy = height / 2;
+      const radius = 100;
+      const keys = ["R", "I", "A", "S", "E", "C"];
+
+      const getCoordinates = (index, value) => {
+        const angle = (index * (2 * Math.PI) / keys.length) - (Math.PI / 2);
+        const r = (value / 10) * radius;
+        return {
+          x: cx + r * Math.cos(angle),
+          y: cy + r * Math.sin(angle)
+        };
+      };
+
+      // 6각형 가이드 그리드 생성
+      let gridPolygons = '';
+      const levels = [2, 4, 6, 8, 10];
+      levels.forEach(lvl => {
+        const pts = keys.map((_, i) => {
+          const coord = getCoordinates(i, lvl);
+          return `${coord.x},${coord.y}`;
+        }).join(' ');
+        const strokeDash = lvl === 10 ? 'none' : '3,3';
+        gridPolygons += `<polygon points="${pts}" fill="none" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="${strokeDash}" />`;
+      });
+
+      // 중심축 라인들 생성
+      let axesLines = '';
+      keys.forEach((_, i) => {
+        const coord = getCoordinates(i, 10);
+        axesLines += `<line x1="${cx}" y1="${cy}" x2="${coord.x}" y2="${coord.y}" stroke="#CBD5E1" stroke-width="1.5" />`;
+      });
+
+      // 유저 실체 성적 폴리곤 좌표 계산
+      const userPts = keys.map((key, i) => {
+        const coord = getCoordinates(i, state.scores[key]);
+        return `${coord.x},${coord.y}`;
+      }).join(' ');
+
+      // 데이터 꼭짓점 서클 생성
+      let scoreCircles = '';
+      keys.forEach((key, i) => {
+        const coord = getCoordinates(i, state.scores[key]);
+        scoreCircles += `<circle cx="${coord.x}" cy="${coord.y}" r="4.5" fill="#4F46E5" stroke="#FFF" stroke-width="1.5" />`;
+      });
+
+      // 라벨 텍스트 노드 생성
+      let labelTexts = '';
+      keys.forEach((key, i) => {
+        const coord = getCoordinates(i, 12.5);
+        const emojiTitle = `${APTITUDE_TYPES[key].emoji} ${APTITUDE_TYPES[key].title.split(' ')[0]}`;
+        let textAnchor = "middle";
+        const cosVal = Math.cos((i * (2 * Math.PI) / keys.length) - (Math.PI / 2));
+        if (cosVal > 0.1) textAnchor = "start";
+        if (cosVal < -0.1) textAnchor = "end";
+
+        labelTexts += `<text x="${coord.x}" y="${coord.y + 4}" text-anchor="${textAnchor}" fill="#334155" class="text-[11px] font-bold">${emojiTitle}</text>`;
+      });
+
+      // SVG 태그 합치기
+      const svgCode = `
+        <div class="relative flex justify-center items-center py-4 bg-white rounded-2xl shadow-inner border border-slate-100">
+          <svg width="${width}" height="${height}" class="overflow-visible">
+            ${gridPolygons}
+            ${axesLines}
+            <polygon points="${userPts}" fill="rgba(99, 102, 241, 0.25)" stroke="#4F46E5" stroke-width="2.5" class="transition-all duration-700 ease-out" />
+            ${scoreCircles}
+            ${labelTexts}
+          </svg>
+        </div>
+      `;
+
+      document.getElementById('radar-chart-container').innerHTML = svgCode;
+    }
+
+    // ==========================================
+    // 시뮬레이션 진로 상담용 대화 시나리오 엔진 (Zero API Key)
+    // ==========================================
+    function getSimulatedResponse(messageText) {
+      const topType = state.topType;
+      const userName = state.userName;
+      const userDream = state.userDream || "아직 고민 중인 멋진 직업";
+      const typeInfo = APTITUDE_TYPES[topType];
+
+      // 1. 미래 유망 직업 질문인 경우
+      if (messageText.includes("미래 유망 직업") || messageText.includes("미래 유망 직업군")) {
+        let text = `💡 **${userName}** 친구에게 강력 추천하는 미래 신설 직업 목록이란다! \n\n`;
+        text += `너의 **'${typeInfo.title}'** 성향은 미래 사회에서 매우 중요한 핵심 역할을 맡게 될 거야.\n\n`;
+        typeInfo.jobs.forEach((job, index) => {
+          text += `⚡ **${index + 1}. ${job}**\n`;
+        });
+        text += `\n특히 네가 관심이 있다고 했던 **'${userDream}'** 분야와 이런 우수한 기술들을 융합해보면, 남들과는 차별화된 엄청난 시너지를 낼 수 있을 거야. 네가 이 미래의 주인공이 되는 상상을 해보렴!`;
+        return text;
+      }
+
+      // 2. 동아리 질문인 경우
+      if (messageText.includes("동아리") || messageText.includes("동아리 활동")) {
+        let text = `🏫 **${userName}** 친구의 학교생활 로드맵을 채워줄 최고의 추천 동아리란다!\n\n`;
+        text += `중학교 자치 동아리 활동은 학생부나 포트폴리오의 든든한 밑거름이 되지. 네 성향에 딱 맞는 동아리는 다음과 같아:\n\n`;
+        typeInfo.activities.forEach((act, index) => {
+          text += `📌 **${index + 1}. ${act}**\n`;
+        });
+        text += `\n선생님은 개인적으로 **'${typeInfo.activities[0]}'**을/를 가장 추천해! 여기서 친구들과 협동하며 작은 프로젝트를 기획해보는 걸 강력 권장할게.`;
+        return text;
+      }
+
+      // 3. 진학 및 고등학교 로드맵 질문인 경우
+      if (messageText.includes("진학 전략") || messageText.includes("진학 설계")) {
+        let text = `🚀 **${userName}** 친구만을 위한 단계별 미래 진학 설계 가이드란다!\n\n`;
+        text += `* **1단계 [중등 시기]**: 동아리 활동을 통해 나만의 포트폴리오와 진로 스토리보드(망고툰 등) 기록을 아카이빙하기!\n`;
+        text += `* **2단계 [고등 진학]**: 과학고/외고/마이스터고 혹은 일반계 고등학교의 특색 교육과정(융합과학, 예술체육 등) 중 너의 성향인 **'${typeInfo.title}'**을 살릴 수 있는 곳 탐색하기!\n`;
+        text += `* **3단계 [목표 설계]**: 꿈꾸는 **'${userDream}'**에 관련된 학과나 분야의 멘토를 찾아 인터뷰하고, 세부 실천 과제 세우기!\n\n`;
+        text += `조급해할 필요 전혀 없어! 지금처럼 재미있게 너만의 성향을 조금씩 확장해나가면 충분히 성공할 수 있어!`;
+        return text;
+      }
+
+      // 4. 일반적인 타이핑 질문인 경우 (가장 적절한 AI 튜터식 유연한 격려)
+      let text = `😊 와, 정말 훌륭하고 기발한 질문이구나 **${userName}** 친구!\n\n`;
+      text += `네가 궁금해하는 **'${messageText}'**은/는 정말 깊이 있는 고민이야. 너의 우수한 강점인 **'${typeInfo.title}'**적 사고를 활용한다면 충분히 해결 실마리를 찾을 수 있어.\n\n`;
+      text += `예를 들어, 꿈꾸고 있는 **'${userDream}'**을/를 이루기 위해 어떤 작은 행동부터 시작해보면 좋을지 구상해보면 어떨까? 선생님이 추천해 준 미래 유망 직업이나 교내 동아리 칩들을 눌러 구체적인 꿀팁들을 먼저 확인해 봐도 정말 도움이 될 거란다! 더 물어보고 싶은 것이 있다면 언제든지 말씀해 주렴!`;
+      return text;
+    }
+
+    // ==========================================
+    // AI 챗봇 및 대화 인터랙션 (Chat Screen)
+    // ==========================================
+    function startAiChat() {
+      // 대화창 헤더 정보 동기화
+      document.getElementById('chat-user-aptitude-badge').innerText = `${state.userName} 님 성향: ${APTITUDE_TYPES[state.topType].title}`;
+
+      // 첫 웰컴 인사 설정
+      const intro = `안녕, **${state.userName}** 친구! 만나서 정말 반가워! 😊 나는 오늘부터 너의 든든한 1:1 진로 고민 도우미 AI 선생님이야. 🎓
+      
+방금 마친 진로 적성검사에서 **'${APTITUDE_TYPES[state.topType].title}'** 성향이 가장 돋보이게 나왔네! 아주 훌륭해. 
+현재 적어준 너의 꿈(**"${state.userDream || '아직 결정 못 함'}"**)을 함께 펼쳐갈 수 있는 멋진 미래 직업이나 중학교에서 하면 좋을 동아리 추천 등, 궁금한 것을 편하게 해결해 줄게! 무엇이든 편하게 물어보렴! 🚀`;
+
+      state.chatHistory = [
+        { sender: 'model', text: intro }
+      ];
+
+      renderChatHistory();
+      switchScreen('screen-chat');
+    }
+
+    function backToResults() {
+      switchScreen('screen-results');
+    }
+
+    function renderChatHistory() {
+      const box = document.getElementById('chat-messages-box');
+      box.innerHTML = '';
+
+      state.chatHistory.forEach(msg => {
+        const align = msg.sender === 'user' ? 'justify-end' : 'justify-start';
+        const bubbleStyle = msg.sender === 'user'
+          ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-semibold rounded-tr-none'
+          : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = `flex ${align}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-[85%] rounded-2xl p-4 shadow-sm leading-relaxed ${bubbleStyle}`;
+
+        // 줄바꿈 및 볼드 마크다운 수동 파싱
+        const lines = msg.text.split('\n');
+        lines.forEach((line, lIdx) => {
+          const p = document.createElement('p');
+          if (lIdx > 0) p.className = "mt-1.5";
+
+          const parts = line.split('**');
+          parts.forEach((part, pIdx) => {
+            if (pIdx % 2 === 1) {
+              const strong = document.createElement('strong');
+              strong.className = "font-extrabold text-indigo-600";
+              strong.innerText = part;
+              p.appendChild(strong);
+            } else {
+              p.appendChild(document.createTextNode(part));
+            }
+          });
+          bubble.appendChild(p);
+        });
+
+        wrapper.appendChild(bubble);
+        box.appendChild(wrapper);
+      });
+
+      // AI 타이핑 딜레이 인디케이터 렌더링
+      if (state.isAiLoading) {
+        const loader = document.createElement('div');
+        loader.className = "flex justify-start";
+        loader.innerHTML = `
+          <div class="bg-slate-200/60 rounded-2xl p-4 rounded-tl-none flex items-center space-x-2">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-500"></span>
+            </span>
+            <span class="text-xs text-slate-500 font-bold">진로선생님이 답변을 정성껏 생각 중입니다...</span>
+          </div>
+        `;
+        box.appendChild(loader);
+      }
+
+      // 스크롤 최하단 자동 이동
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // 퀵 질문 칩 클릭 시
+    function sendQuickQuestion(questionText) {
+      sendChatMessage(questionText);
+    }
+
+    // 메인 채팅 발송 처리 함수 (시뮬레이션 가동 및 자연스러운 딜레이 반영)
+    function sendChatMessage(customText) {
+      const inputField = document.getElementById('chat-input-text');
+      const message = customText || inputField.value.trim();
+
+      if (!message) return;
+      if (!customText) inputField.value = '';
+
+      state.chatHistory.push({ sender: 'user', text: message });
+      state.isAiLoading = true;
+      renderChatHistory();
+
+      // 실제 대화하는 느낌을 주기 위해 700ms 딜레이 후 가상의 답변 전달
+      setTimeout(() => {
+        const simulatedReply = getSimulatedResponse(message);
+        state.chatHistory.push({ sender: 'model', text: simulatedReply });
+        state.isAiLoading = false;
+        renderChatHistory();
+      }, 700);
+    }
+
+    // 앱 처음부터 다시 검사하기
+    function restartApp() {
+      document.getElementById('input-user-name').value = '';
+      document.getElementById('input-user-dream').value = '';
+      switchScreen('screen-welcome');
+    }
+  </script>
+</body>
+</html>
